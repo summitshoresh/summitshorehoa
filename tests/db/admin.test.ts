@@ -19,6 +19,7 @@ const ADMIN_CALLS: [string, (id: string) => [string, unknown[]]][] = [
   ["revoke_invitation", (id) => ["select public.revoke_invitation($1)", [id]]],
   ["update_member", (id) => ["select public.update_member($1, 'Me', 'super_admin', null)", [id]]],
   ["set_member_status", (id) => ["select public.set_member_status($1, 'deactivated')", [id]]],
+  ["delete_member", (id) => ["select public.delete_member($1)", [id]]],
 ];
 
 describe("administrative functions", () => {
@@ -55,6 +56,24 @@ describe("administrative functions", () => {
     await db.query("insert into public.conversations (subject, category, description, submitted_by, assigned_to) values ('s', 'other', 'd', $1, $2)", [owner, board]);
     await asUser(db, admin, (tx) => tx.query("select public.set_member_status($1, 'deactivated')", [board]));
     expect((await db.query("select assigned_to from public.conversations")).rows).toEqual([{ assigned_to: null }]);
+  });
+
+  it("deletes a member with their login and records it", async () => {
+    await db.query("insert into public.notifications (user_id, type, title) values ($1, 'alert', 't')", [owner]);
+    await asUser(db, admin, (tx) => tx.query("select public.delete_member($1)", [owner]));
+    expect((await db.query("select 1 from auth.users where id = $1", [owner])).rows).toEqual([]);
+    expect((await db.query("select 1 from public.profiles where id = $1", [owner])).rows).toEqual([]);
+    expect((await db.query("select actor_id, action, details from public.audit_logs")).rows)
+      .toEqual([{ actor_id: admin, action: "member.deleted", details: { full_name: "Owner", email: "owner@example.test", role: "homeowner" } }]);
+  });
+
+  it("refuses to delete yourself, an unknown account, or anyone with records", async () => {
+    const remove = (id: string) => asUser(db, admin, (tx) => tx.query("select public.delete_member($1)", [id]));
+    await expect(remove(admin)).rejects.toThrow(/cannot_delete_self/);
+    await expect(remove("00000000-0000-4000-8000-000000000000")).rejects.toThrow(/member_not_found/);
+    await db.query("insert into public.conversations (subject, category, description, submitted_by) values ('s', 'other', 'd', $1)", [owner]);
+    await expect(remove(owner)).rejects.toThrow(/member_has_records/);
+    expect((await db.query("select 1 from auth.users where id = $1", [owner])).rows).toHaveLength(1);
   });
 
   it("always keeps one active super admin", async () => {

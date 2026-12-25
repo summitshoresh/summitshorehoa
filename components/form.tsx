@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -28,11 +30,28 @@ function FieldFrame({ children, ...field }: FieldProps & { children: React.React
   );
 }
 
-export function TextField({ name, label, hint, state, defaultValue, ...input }: FieldProps & React.ComponentProps<"input">) {
+/** Password fields get a button that shows what was typed. An icon, if given, sits at the start of the field. */
+export function TextField({ name, label, hint, state, defaultValue, type, className, icon: Icon, ...input }: FieldProps & React.ComponentProps<"input"> & { icon?: LucideIcon }) {
+  const [visible, setVisible] = useState(false);
   const field = { name, label, hint, state };
+  const secret = type === "password";
+  const control = (
+    <Input id={name} name={name} type={secret && visible ? "text" : type} className={cn("h-10 bg-card", secret && "pr-12", Icon && "pl-11", className)}
+      {...(secret && { autoCapitalize: "none", autoCorrect: "off", spellCheck: false })}
+      {...(input.value === undefined && { defaultValue: state.values?.[name] ?? defaultValue })} {...describe(field).aria} {...input} />
+  );
   return (
     <FieldFrame {...field}>
-      <Input id={name} name={name} className="h-10 bg-card" {...(input.value === undefined && { defaultValue: state.values?.[name] ?? defaultValue })} {...describe(field).aria} {...input} />
+      {secret || Icon ? (
+        <div className="relative">
+          {Icon && <Icon className="pointer-events-none absolute inset-y-0 left-3.5 my-auto size-4.5 text-primary" aria-hidden />}
+          {control}
+          {secret && <button type="button" aria-label={`Show ${label.toLowerCase()}`} aria-pressed={visible} onClick={() => setVisible(!visible)}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+            {visible ? <EyeOff className="size-4.5" aria-hidden /> : <Eye className="size-4.5" aria-hidden />}
+          </button>}
+        </div>
+      ) : control}
     </FieldFrame>
   );
 }

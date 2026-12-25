@@ -7,24 +7,6 @@ const escapeHtml = (value: string) =>
 
 type Person = { fullName: string; link: string };
 
-function build({ fullName, link }: Person, copy: { subject: string; intro: string; button: string; expiry: string; ignore: string }) {
-  const footer = `This mailbox is not monitored, so please do not reply. ${copy.ignore}`;
-  return {
-    subject: copy.subject,
-    text: `Hello ${fullName},\n\n${copy.intro}\n\n${copy.button}:\n${link}\n\n${copy.expiry}\n\n${footer}\n`,
-    html: `<!doctype html>
-<html lang="en"><body style="margin:0;padding:24px;background:#f6f8fa;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1b2a3d">
-<div style="max-width:520px;margin:0 auto;padding:32px;background:#ffffff;border:1px solid #dde3ea;border-radius:8px">
-<p style="margin:0 0 24px;font-family:Georgia,serif;font-size:20px;font-weight:bold;color:#1b365d">Summit Shores HOA</p>
-<p>Hello ${escapeHtml(fullName)},</p>
-<p>${copy.intro}</p>
-<p style="margin:28px 0"><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 24px;background:#1b365d;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold">${copy.button}</a></p>
-<p>${copy.expiry}</p>
-<p style="margin:28px 0 0;font-size:14px;color:#566476">${footer}</p>
-</div></body></html>`,
-  };
-}
-
 const FEATURES = [
   { color: "#b0691c", title: "Announcements", text: "News and notices from your association." },
   { color: "#2f7d6d", title: "Community calendar", text: "Meetings, maintenance and events in one place." },
@@ -33,10 +15,14 @@ const FEATURES = [
 const SERIF = "Georgia,'Times New Roman',serif";
 const SANS = "'Segoe UI',Helvetica,Arial,sans-serif";
 
+const legalLinks = (link: string) =>
+  [[LEGAL_PATHS.agreement, "User agreement"], [LEGAL_PATHS.privacy, "Privacy policy"]]
+    .map(([path, label]) => `<a href="${escapeHtml(new URL(path, link).href)}" style="color:#566476;text-decoration:underline">${label}</a>`)
+    .join(" &nbsp;&nbsp; ");
+
 /** Built from tables and inline styles, which is what email apps, including Outlook, display reliably. */
 export function invitationEmail({ fullName, email, link }: Person & { email: string }) {
   const [name, address, url] = [fullName, email, link].map(escapeHtml);
-  const legal = (path: string, label: string) => `<a href="${escapeHtml(new URL(path, link).href)}" style="color:#566476;text-decoration:underline">${label}</a>`;
   return {
     subject: "You're invited to the Summit Shores HOA portal",
     text: `Welcome, ${fullName}.
@@ -81,16 +67,54 @@ Privacy policy: ${new URL(LEGAL_PATHS.privacy, link).href}
 <tr><td class="pad" style="padding:32px 48px 40px">
 <p style="margin:0;padding-top:24px;border-top:1px solid #dde3ea;font-size:14px;line-height:1.6;color:#566476">This link is only for you. It works once and expires in 7 days. If the button does not work, copy this address into your browser:<br><a href="${url}" style="color:#1b365d;word-break:break-all">${url}</a></p>
 </td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td align="center" style="padding:24px 24px 0;font-family:${SANS};font-size:13px;line-height:1.7;color:#566476">This mailbox is not monitored, so please do not reply.<br>If you were not expecting this invitation, you can ignore it.<br>${legal(LEGAL_PATHS.agreement, "User agreement")} &nbsp;&nbsp; ${legal(LEGAL_PATHS.privacy, "Privacy policy")}</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td align="center" style="padding:24px 24px 0;font-family:${SANS};font-size:13px;line-height:1.7;color:#566476">This mailbox is not monitored, so please do not reply.<br>If you were not expecting this invitation, you can ignore it.<br>${legalLinks(link)}</td></tr></table>
 </td></tr></table></body></html>`,
     attachments: [{ filename: "summit-shores.png", content: INVITATION_BANNER, contentType: "image/png", contentId: BANNER_ID }],
   };
 }
 
-export const passwordResetEmail = (person: Person) => build(person, {
-  subject: "Reset your Summit Shores HOA password",
-  intro: "We received a request to reset the password for your portal account.",
-  button: "Choose a new password",
-  expiry: "This link works once and expires in one hour.",
-  ignore: "If you did not ask for this, you can ignore this email and your password will stay the same.",
-});
+/** Uses the teal of the sign-in pages, where its link leads. */
+export function passwordResetEmail({ fullName, email, link }: Person & { email: string }) {
+  const [name, address, url] = [fullName, email, link].map(escapeHtml);
+  return {
+    subject: "Reset your Summit Shores HOA password",
+    text: `Hello ${fullName},
+
+We received a request to reset the password for your Homeowner Portal account, ${email}.
+
+Reset your password:
+${link}
+
+This link works once and expires in one hour.
+
+If you did not ask for this, you can ignore this email and your password will stay the same.
+
+This mailbox is not monitored, so please do not reply.
+User agreement: ${new URL(LEGAL_PATHS.agreement, link).href}
+Privacy policy: ${new URL(LEGAL_PATHS.privacy, link).href}
+`,
+    html: `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Reset your Summit Shores HOA password</title>
+<style>@media (max-width:480px){.pad{padding-left:24px!important;padding-right:24px!important}.title{font-size:26px!important}}</style></head>
+<body style="margin:0;padding:0;background:#eaf3f2">
+<div style="display:none;max-height:0;overflow:hidden">Choose a new password. This link expires in one hour.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eaf3f2"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:${SANS};color:#102b2b">
+<tr><td align="center" bgcolor="#51a2a2" style="background:#51a2a2;padding:32px 24px;color:#0c3434"><span style="font-size:28px;line-height:1.3;font-weight:bold">Homeowner Portal</span><br><span style="font-size:16px;line-height:1.6">Summit Shores HOA</span></td></tr>
+<tr><td class="pad" style="padding:40px 48px 0">
+<h1 class="title" style="margin:0;font-size:30px;line-height:1.25;color:#102b2b">Reset your password</h1>
+<p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:#3b5453">Hello ${name},</p>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#3b5453">We received a request to reset the password for your account, <strong style="color:#102b2b;word-break:break-word">${address}</strong>. Use the button below to choose a new one.</p>
+</td></tr>
+<tr><td class="pad" align="center" style="padding:30px 48px 0">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#2e7874" style="background:#2e7874;border-radius:8px"><a href="${url}" style="display:inline-block;padding:17px 40px;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none">Reset your password</a></td></tr></table>
+<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#4b6362">This link works once and expires in one hour.</p>
+</td></tr>
+<tr><td class="pad" style="padding:32px 48px 40px">
+<p style="margin:0;padding-top:24px;border-top:1px solid #d5e5e3;font-size:14px;line-height:1.6;color:#4b6362"><strong style="color:#102b2b">Did not ask for this?</strong> You can ignore this email and your password will stay the same.</p>
+<p style="margin:14px 0 0;font-size:14px;line-height:1.6;color:#4b6362">If the button does not work, copy this address into your browser:<br><a href="${url}" style="color:#2e7874;word-break:break-all">${url}</a></p>
+</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td align="center" style="padding:24px 24px 0;font-family:${SANS};font-size:13px;line-height:1.7;color:#566476">This mailbox is not monitored, so please do not reply.<br>${legalLinks(link)}</td></tr></table>
+</td></tr></table></body></html>`,
+  };
+}

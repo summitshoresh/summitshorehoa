@@ -100,6 +100,10 @@ The two documents are in `components/legal/documents.tsx` and are public at `/us
 
 The email's picture is `lib/resend/invitation-banner.svg`, stored as a PNG in `invitation-banner.ts`.
 
+## Managing members
+
+Each row under **Homeowners** has two icon buttons. The key emails the person a password reset link; it counts towards the same daily limit as the ones they request themselves. The bin permanently deletes the account and its login. An account with messages, requests or other records cannot be deleted, because those records belong to other people too; deactivate it instead. Deletions are recorded in the audit log.
+
 ## Installing as an app
 
 The portal can be added to a phone, tablet or computer (`app/manifest.ts`, `public/icons`). Below 1280 px wide, a bottom bar replaces the sidebar. Installing needs HTTPS, so it works once the portal is deployed, or on localhost.
@@ -109,6 +113,8 @@ The portal can be added to a phone, tablet or computer (`app/manifest.ts`, `publ
 ## Email
 
 The portal sends invitations and password reset links from `EMAIL_FROM` through Resend. Recipients are always read from stored records, each link is emailed at most once, an address gets at most five of each kind a day, and every attempt is recorded in `email_delivery_logs`. The sender's domain must be verified in Resend. Leave `RESEND_API_KEY` empty to turn email off; the admin can still copy the link.
+
+A reset link opens the portal's own `/reset-password` page with the member's address filled in. The address is looked up from the delivery log by the link's token, so it is never part of the URL. Links last one hour; if you change `otp_expiry` in Supabase, change `LINK_LIFETIME_MS` in `lib/resend/password-reset.ts` and the wording to match. Both email designs are in `lib/resend/templates.ts`.
 
 ## Status
 

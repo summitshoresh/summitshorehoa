@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AcceptInvitationForm } from "@/components/auth/forms";
+import { AuthHeading } from "@/components/auth/heading";
 import { hashToken, isToken } from "@/lib/auth/tokens";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -22,19 +23,11 @@ async function findInvitation(token: unknown) {
 export default async function AcceptInvitationPage({ searchParams }: PageProps<"/accept-invitation">) {
   const invitation = await findInvitation((await searchParams).token);
   if (!invitation) {
-    return (
-      <>
-        <h1 className="text-3xl font-semibold tracking-tight">This invitation is not valid</h1>
-        <p className="text-muted-foreground">It may have expired, been replaced or already been used. Ask the association for a new link.</p>
-      </>
-    );
+    return <AuthHeading title="This invitation is not valid">It may have expired, been replaced or already been used. Ask the association for a new link.</AuthHeading>;
   }
   return (
     <>
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Welcome, {invitation.full_name}</h1>
-        <p className="mt-1 text-muted-foreground">Create a password to open your account. You will be signed in right away.</p>
-      </div>
+      <AuthHeading title={`Welcome, ${invitation.full_name}`}>Create a password to open your account. You will be signed in right away.</AuthHeading>
       <AcceptInvitationForm token={invitation.token} email={invitation.email} />
     </>
   );

@@ -7,6 +7,8 @@ const MESSAGES: Record<string, string> = {
   property_exists: "That unit already exists. Choose it from the list.",
   last_super_admin: "The association must keep at least one active admin.",
   cannot_change_own_status: "You cannot deactivate your own account.",
+  cannot_delete_self: "You cannot delete your own account.",
+  member_has_records: "This account has messages, requests or other records, so it cannot be deleted. Deactivate it instead to remove their access.",
   member_not_found: "This account could not be updated. It may have changed; refresh and try again.",
   recipient_unavailable: "Your message could not be delivered to this member.",
   thread_not_found: "This conversation is not available.",

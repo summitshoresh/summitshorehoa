@@ -19,6 +19,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "invitation.accepted": "Accepted an invitation",
   "member.updated": "Updated a member",
   "member.deactivated": "Deactivated an account",
+  "member.deleted": "Deleted an account",
   "member.reactivated": "Reactivated an account",
   "announcement.submitted": "Submitted an announcement",
   "announcement.published": "Published an announcement",

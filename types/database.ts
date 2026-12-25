@@ -137,6 +137,7 @@ export type Database = {
       revoke_invitation: { Args: { p_id: string }; Returns: undefined };
       update_member: { Args: { p_id: string; p_full_name: string; p_role: UserRole; p_property_id: string | null }; Returns: undefined };
       set_member_status: { Args: { p_id: string; p_status: AccountStatus }; Returns: undefined };
+      delete_member: { Args: { p_id: string }; Returns: string | null };
       search_members: {
         Args: { p_query: string; p_role: UserRole | null; p_status: AccountStatus | null; p_limit: number; p_offset: number };
         Returns: {

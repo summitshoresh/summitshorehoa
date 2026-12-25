@@ -6,7 +6,9 @@ import { createToken, hashToken } from "@/lib/auth/tokens";
 import { env } from "@/lib/env";
 import { friendlyError } from "@/lib/errors";
 import { invalid, textValues, type FormState } from "@/lib/form-state";
+import { erasePhoto } from "@/lib/images/photo-storage";
 import { sendInvitationEmail } from "@/lib/resend/invitations";
+import { sendMemberPasswordReset } from "@/lib/resend/password-reset";
 import type { EmailResult } from "@/lib/resend/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -107,6 +109,33 @@ export async function updateMember(_state: FormState, form: FormData): Promise<F
   refresh();
   const saved = { ...values, property_id: property.id ?? "", new_unit: "" };
   return error ? { error: friendlyError(error, "update member"), values: saved } : { success: "Changes saved.", values: saved };
+}
+
+const RESET_ERRORS: Record<Exclude<EmailResult, "sent">, string> = {
+  failed: "The email could not be sent. Please try again.",
+  disabled: "Email is not set up, so the link could not be sent.",
+  limited: "This address has reached today's limit of reset emails. Try again tomorrow.",
+};
+
+export async function sendMemberResetLink(_state: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const input = idSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return { error: "Unknown account." };
+  const result = await sendMemberPasswordReset(input.data.id);
+  if (!result) return { error: "This account is not active or no longer exists." };
+  return result === "sent" ? { success: "The reset link was emailed to them." } : { error: RESET_ERRORS[result] };
+}
+
+export async function deleteMember(_state: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin();
+  const input = idSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return { error: "Unknown account." };
+  const db = await createClient();
+  const { data: photoId, error } = await db.rpc("delete_member", { p_id: input.data.id });
+  if (error) return { error: friendlyError(error, "delete member") };
+  if (photoId) await erasePhoto(input.data.id, photoId);
+  refresh();
+  return { success: "Account deleted." };
 }
 
 export async function setMemberStatus(_state: FormState, form: FormData): Promise<FormState> {

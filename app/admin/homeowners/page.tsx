@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { selectClass } from "@/components/form";
+import { MemberActions } from "@/components/homeowners/member-actions";
 import { InvitationActions, InviteDialog } from "@/components/homeowners/member-forms";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,7 @@ const pageLink = (filters: MemberFilters, page: number) =>
   `/admin/homeowners?${new URLSearchParams({ ...filters, page: String(page) })}`;
 
 export default async function HomeownersPage({ searchParams }: PageProps<"/admin/homeowners">) {
-  await requireAdmin();
+  const viewer = await requireAdmin();
   const filters = memberFiltersSchema.parse(await searchParams);
   const [{ rows, total }, invitations, properties] = await Promise.all([searchMembers(filters), openInvitations(), listProperties()]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -79,6 +80,7 @@ export default async function HomeownersPage({ searchParams }: PageProps<"/admin
             <TableHeader>
               <TableRow>
                 {["Name", "Email", "Unit", "Role", "Status", "Registered"].map((label) => <TableHead key={label} className="px-4">{label}</TableHead>)}
+                <TableHead className="px-4 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -92,6 +94,9 @@ export default async function HomeownersPage({ searchParams }: PageProps<"/admin
                   <TableCell className="px-4">{ROLE_LABELS[row.role]}</TableCell>
                   <TableCell className="px-4"><Badge variant={row.status === "active" ? "secondary" : "outline"}>{row.status === "active" ? "Active" : "Deactivated"}</Badge></TableCell>
                   <TableCell className="px-4">{formatDate(row.created_at)}</TableCell>
+                  <TableCell className="px-4 py-1.5">
+                    <MemberActions member={{ id: row.id, full_name: row.full_name, email: row.email }} active={row.status === "active"} self={row.id === viewer.id} />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

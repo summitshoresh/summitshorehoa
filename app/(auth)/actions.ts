@@ -3,9 +3,11 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { safePath } from "@/lib/auth/safe-path";
+import { requireUser } from "@/lib/auth/session";
 import { hashToken, isToken } from "@/lib/auth/tokens";
 import { invalid, textValues, type FormState } from "@/lib/form-state";
 import { TERMS_VERSION } from "@/lib/legal";
+import { homePath } from "@/lib/permissions";
 import { sendPasswordReset } from "@/lib/resend/password-reset";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, createEphemeralClient } from "@/lib/supabase/server";
@@ -24,7 +26,9 @@ export async function login(_state: FormState, form: FormData): Promise<FormStat
     // One message for every other case, so it does not reveal who has an account.
     return { error: "The email address or password is incorrect.", values };
   }
-  redirect(safePath(form.get("next")) ?? "/");
+  const next = safePath(form.get("next"));
+  // "/" is a route, which a form cannot redirect to; name the dashboard itself.
+  redirect(next && next !== "/" ? next : homePath((await requireUser()).role));
 }
 
 export async function logout() {
@@ -103,5 +107,5 @@ export async function acceptInvitation(_state: FormState, form: FormData): Promi
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email: invitation.email, password });
-  redirect(error ? "/login?reason=account-created" : "/");
+  redirect(error ? "/login?reason=account-created" : homePath((await requireUser()).role));
 }
