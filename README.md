@@ -23,12 +23,10 @@ Requires Node.js 22.12 or later.
 5. `npm run create-admin` creates the first super admin. It works only once.
 6. `npm run dev`, then open http://localhost:3000.
 
-The public address is `https://summitshoreshoa.org`. When the portal is deployed there:
+The portal is live at `https://portal.summitshoreshoa.org`, hosted on Vercel.
 
-1. Set `SITE_URL=https://summitshoreshoa.org` in the hosting environment. Keep `http://localhost:3000` in `.env.local`.
+1. Set `SITE_URL=https://portal.summitshoreshoa.org` in the Vercel environment variables, then redeploy. Use the same value in `.env.local` if you invite real people from your computer; use `http://localhost:3000` to test emailed links locally.
 2. Set `auth.site_url` in `supabase/config.jsonc` to the same address and run `npx supabase config push`.
-
-Do not switch earlier: invitation and password reset links would point to a site that is not running the portal yet.
 
 ## Commands
 
@@ -59,7 +57,7 @@ Do not switch earlier: invitation and password reset links would point to a site
 
 ## Known limits
 
-- **Emailed links use `SITE_URL`**, so they open only on the development computer until the portal is deployed.
+- **Emailed links use `SITE_URL`**, so they open only on the development computer when it is set to `http://localhost:3000`.
 - **Attachments are not scanned for viruses.** Types are restricted and contents are checked against the file name, but a harmful PDF or Office file is still possible.
 - **New private messages do not trigger an email.** Members see them when they open the portal.
 - **Email ownership is unproven.** Invitation links are also shown to the admin, who can pass them on by hand, so `profiles.email_verified_at` stays empty. Phase 4 must verify an address before sending notifications to it.

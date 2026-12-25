@@ -30,7 +30,7 @@ async function deliver(invitationId: string, token: string) {
   const link = invitationLink(token);
   const result = await sendInvitationEmail({ invitationId, tokenHash: hashToken(token), link });
   const local = result === "sent" && new URL(link).hostname === "localhost";
-  return { link, note: EMAIL_MESSAGES[result] + (local ? " The link opens only on this computer until the portal is online." : "") };
+  return { link, note: EMAIL_MESSAGES[result] + (local ? " This link opens only on this computer. To invite someone else, use the public site." : "") };
 }
 
 const refresh = () => revalidatePath("/admin", "layout");
