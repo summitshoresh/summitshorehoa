@@ -74,6 +74,14 @@ describe("invitation email", () => {
     expect(state.send).not.toHaveBeenCalled();
   });
 
+  it("has its own wording for the president", async () => {
+    await sendInvitationEmail({ ...input, president: true });
+    const { subject, html, text } = state.send.mock.calls[0][0];
+    expect(subject).toMatch(/President/);
+    for (const body of [html, text]) expect(body).toMatch(/President of Summit Shores[^]*accept-invitation\?token=t/);
+    expect(invitationEmail({ fullName: "Pat", email: "a@b.test", link: input.link }).html).not.toMatch(/President/);
+  });
+
   it("escapes names in the HTML", () => {
     const { html } = invitationEmail({ fullName: `<img src=x onerror="a">`, email: "a@b.test", link: input.link });
     expect(html).not.toContain("<img src=x");

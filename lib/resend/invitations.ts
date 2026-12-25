@@ -8,7 +8,7 @@ import { invitationEmail } from "./templates";
  * recipient is always read from the database. The caller must already have
  * authorised a super admin.
  */
-export async function sendInvitationEmail(input: { invitationId: string; tokenHash: string; link: string }): Promise<EmailResult> {
+export async function sendInvitationEmail(input: { invitationId: string; tokenHash: string; link: string; president?: boolean }): Promise<EmailResult> {
   if (!emailEnabled()) return "disabled";
   const { data, error } = await createAdminClient()
     .from("user_invitations")
@@ -27,6 +27,6 @@ export async function sendInvitationEmail(input: { invitationId: string; tokenHa
     to: data.email,
     invitationId: input.invitationId,
     dedupeKey: `invitation:${input.tokenHash}`,
-    content: invitationEmail({ fullName: data.full_name, email: data.email, link: input.link }),
+    content: invitationEmail({ fullName: data.full_name, email: data.email, link: input.link, president: input.president }),
   });
 }
