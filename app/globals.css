@@ -37,18 +37,10 @@
   /* Height of the bottom bar, which the sidebar replaces from the xl breakpoint. */
   --bottom-nav: calc(4rem + env(safe-area-inset-bottom));
 }
-/* The sign-in pages have their own teal palette and typeface. */
+/* The sign-in pages share the portal's colors but have their own typeface. */
 .auth-theme {
   --font-public-sans: var(--font-lato);
   --font-source-serif: var(--font-lato);
-  --foreground: #102b2b;
-  --primary: #2e7874;
-  --secondary: #e6f2f1;
-  --muted: #f0f6f5;
-  --muted-foreground: #4b6362;
-  --ring: #2e7874;
-  --auth-panel: #51a2a2;
-  --auth-panel-foreground: #0c3434;
 }
 @media (width >= 80rem) {
   :root {
@@ -81,8 +73,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-auth-panel: var(--auth-panel);
-  --color-auth-panel-foreground: var(--auth-panel-foreground);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-accent: var(--sidebar-accent);

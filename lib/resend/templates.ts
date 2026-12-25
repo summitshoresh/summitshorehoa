@@ -73,7 +73,7 @@ Privacy policy: ${new URL(LEGAL_PATHS.privacy, link).href}
   };
 }
 
-/** Uses the teal of the sign-in pages, where its link leads. */
+/** Uses the portal's navy, like the sign-in pages its link leads to. */
 export function passwordResetEmail({ fullName, email, link }: Person & { email: string }) {
   const [name, address, url] = [fullName, email, link].map(escapeHtml);
   return {
@@ -96,23 +96,23 @@ Privacy policy: ${new URL(LEGAL_PATHS.privacy, link).href}
     html: `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Reset your Summit Shores HOA password</title>
 <style>@media (max-width:480px){.pad{padding-left:24px!important;padding-right:24px!important}.title{font-size:26px!important}}</style></head>
-<body style="margin:0;padding:0;background:#eaf3f2">
+<body style="margin:0;padding:0;background:#e9eef4">
 <div style="display:none;max-height:0;overflow:hidden">Choose a new password. This link expires in one hour.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eaf3f2"><tr><td align="center" style="padding:32px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:${SANS};color:#102b2b">
-<tr><td align="center" bgcolor="#51a2a2" style="background:#51a2a2;padding:32px 24px;color:#0c3434"><span style="font-size:28px;line-height:1.3;font-weight:bold">Homeowner Portal</span><br><span style="font-size:16px;line-height:1.6">Summit Shores HOA</span></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9eef4"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:${SANS};color:#1b2a3d">
+<tr><td align="center" bgcolor="#10233f" style="background:#10233f;padding:32px 24px;color:#ffffff"><span style="font-size:28px;line-height:1.3;font-weight:bold">Homeowner Portal</span><br><span style="font-size:16px;line-height:1.6">Summit Shores HOA</span></td></tr>
 <tr><td class="pad" style="padding:40px 48px 0">
-<h1 class="title" style="margin:0;font-size:30px;line-height:1.25;color:#102b2b">Reset your password</h1>
-<p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:#3b5453">Hello ${name},</p>
-<p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#3b5453">We received a request to reset the password for your account, <strong style="color:#102b2b;word-break:break-word">${address}</strong>. Use the button below to choose a new one.</p>
+<h1 class="title" style="margin:0;font-size:30px;line-height:1.25;color:#1b2a3d">Reset your password</h1>
+<p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:#3c4b5f">Hello ${name},</p>
+<p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#3c4b5f">We received a request to reset the password for your account, <strong style="color:#1b2a3d;word-break:break-word">${address}</strong>. Use the button below to choose a new one.</p>
 </td></tr>
 <tr><td class="pad" align="center" style="padding:30px 48px 0">
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#2e7874" style="background:#2e7874;border-radius:8px"><a href="${url}" style="display:inline-block;padding:17px 40px;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none">Reset your password</a></td></tr></table>
-<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#4b6362">This link works once and expires in one hour.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#1b365d" style="background:#1b365d;border-radius:8px"><a href="${url}" style="display:inline-block;padding:17px 40px;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none">Reset your password</a></td></tr></table>
+<p style="margin:16px 0 0;font-size:15px;line-height:1.6;color:#566476">This link works once and expires in one hour.</p>
 </td></tr>
 <tr><td class="pad" style="padding:32px 48px 40px">
-<p style="margin:0;padding-top:24px;border-top:1px solid #d5e5e3;font-size:14px;line-height:1.6;color:#4b6362"><strong style="color:#102b2b">Did not ask for this?</strong> You can ignore this email and your password will stay the same.</p>
-<p style="margin:14px 0 0;font-size:14px;line-height:1.6;color:#4b6362">If the button does not work, copy this address into your browser:<br><a href="${url}" style="color:#2e7874;word-break:break-all">${url}</a></p>
+<p style="margin:0;padding-top:24px;border-top:1px solid #dde3ea;font-size:14px;line-height:1.6;color:#566476"><strong style="color:#1b2a3d">Did not ask for this?</strong> You can ignore this email and your password will stay the same.</p>
+<p style="margin:14px 0 0;font-size:14px;line-height:1.6;color:#566476">If the button does not work, copy this address into your browser:<br><a href="${url}" style="color:#1b365d;word-break:break-all">${url}</a></p>
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td align="center" style="padding:24px 24px 0;font-family:${SANS};font-size:13px;line-height:1.7;color:#566476">This mailbox is not monitored, so please do not reply.<br>${legalLinks(link)}</td></tr></table>
 </td></tr></table></body></html>`,
