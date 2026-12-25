@@ -8,7 +8,7 @@
     // Accounts are created only by accepting an invitation.
     "enable_signup": false,
     "enable_anonymous_sign_ins": false,
-    "minimum_password_length": 12,
+    "minimum_password_length": 8,
     "email": {
       // Keeps email sign-in working. Sign-ups are blocked by enable_signup above.
       "enabled": true,

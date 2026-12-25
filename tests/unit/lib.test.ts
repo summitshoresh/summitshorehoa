@@ -35,7 +35,7 @@ describe("validation", () => {
   it("normalises email", () => expect(loginSchema.parse({ email: " A@Example.TEST ", password: "x" }).email).toBe("a@example.test"));
   it("enforces password rules", () => {
     const check = (password: string, confirm = password) => newPasswordSchema.safeParse({ password, confirm }).success;
-    expect([check("a".repeat(11)), check("a".repeat(12)), check("a".repeat(73)), check("a".repeat(12), "b")]).toEqual([false, true, false, false]);
+    expect([check("a".repeat(7)), check("a".repeat(8)), check("a".repeat(73)), check("a".repeat(8), "b")]).toEqual([false, true, false, false]);
   });
   it("cannot invite a super admin", () => {
     const base = { full_name: "A", email: "a@example.test", property_id: "", new_unit: "" };

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { daysBetween, isDay } from "@/lib/calendar";
 
-export const PASSWORD_MIN = 12;
+export const PASSWORD_MIN = 8;
 
 const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.").max(254));
 const fullName = z.string().trim().min(1, "Enter a full name.").max(120, "Use 120 characters or fewer.");

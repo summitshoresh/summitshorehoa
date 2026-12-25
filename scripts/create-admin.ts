@@ -40,10 +40,10 @@ async function main() {
 
   const fullName = (await prompt.question("Full name: ")).trim();
   const email = (await prompt.question("Email: ")).trim().toLowerCase();
-  const password = await askHidden("Password (at least 12 characters, hidden): ");
+  const password = await askHidden("Password (at least 8 characters, hidden): ");
   const confirm = await askHidden("Repeat password: ");
   if (!fullName || !email.includes("@")) throw new Error("A name and a valid email address are required.");
-  if (password.length < 12 || Buffer.byteLength(password) > 72) throw new Error("The password must be 12 to 72 characters.");
+  if (password.length < 8 || Buffer.byteLength(password) > 72) throw new Error("The password must be 8 to 72 characters.");
   if (password !== confirm) throw new Error("The passwords do not match.");
 
   const created = await supabase.auth.admin.createUser({ email, password, email_confirm: true });

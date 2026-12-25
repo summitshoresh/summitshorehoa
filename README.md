@@ -19,7 +19,7 @@ Requires Node.js 22.12 or later.
    npx supabase db push
    npx supabase config push
    ```
-   Review what each command proposes before confirming. `supabase/config.jsonc` turns public sign-ups off, and requires 12-character passwords.
+   Review what each command proposes before confirming. `supabase/config.jsonc` turns public sign-ups off, and requires passwords of at least 8 characters.
 5. `npm run create-admin` creates the first super admin. It works only once.
 6. `npm run dev`, then open http://localhost:3000.
 
