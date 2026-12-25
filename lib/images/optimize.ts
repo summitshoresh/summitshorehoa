@@ -1,6 +1,6 @@
 /**
  * Shrinks photos in the browser before they are uploaded. Use this for every
- * image upload in the portal.
+ * image upload in the portal. A file always keeps its name and format.
  *
  * - JPEG: at most 2560 px on the long side, saved at 90% quality, which looks
  *   the same as the original on screen. Location data is dropped with it.
@@ -33,12 +33,10 @@ export async function optimizeImage(file: File): Promise<File> {
     context.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
 
-    // WebP at quality 1 is lossless. Browsers that cannot write it return a PNG instead.
-    const blob = await new Promise<Blob | null>((resolve) =>
-      jpeg ? canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY) : canvas.toBlob(resolve, "image/webp", 1));
-    if (!blob || blob.size > file.size * WORTHWHILE) return file;
-    const name = blob.type === "image/webp" ? file.name.replace(/\.png$/i, ".webp") : file.name;
-    return new File([blob], name, { type: blob.type });
+    const type = jpeg ? "image/jpeg" : "image/png";
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, JPEG_QUALITY)); // PNG ignores the quality.
+    if (!blob || blob.type !== type || blob.size > file.size * WORTHWHILE) return file;
+    return new File([blob], file.name, { type });
   } catch {
     return file; // Not a readable image. The server's content check decides what happens to it.
   }
