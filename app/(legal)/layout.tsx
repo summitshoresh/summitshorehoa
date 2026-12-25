@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/layout/brand";
+import { PageMotion } from "@/components/motion";
 import { LEGAL_PATHS } from "@/lib/legal";
 
 const link = "rounded underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-white/70";
@@ -14,7 +15,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
           <Link href={LEGAL_PATHS.privacy} className={link}>Privacy policy</Link>
         </nav>
       </header>
-      <main className="mx-auto max-w-3xl px-6 py-12">{children}</main>
+      <main className="mx-auto max-w-3xl px-6 py-12"><PageMotion>{children}</PageMotion></main>
     </>
   );
 }

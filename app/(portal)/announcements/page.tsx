@@ -6,6 +6,7 @@ import { CategoryIcon, CategoryTag } from "@/components/announcements/badges";
 import { ComingUp } from "@/components/announcements/coming-up";
 import { LandscapePanel } from "@/components/layout/landscape";
 import { PageHeader } from "@/components/layout/page-header";
+import { Animated } from "@/components/motion";
 import { Pager } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
@@ -38,7 +39,7 @@ export default async function AnnouncementsPage({ searchParams }: PageProps<"/an
       <nav aria-label="Categories" className="mb-6 flex flex-wrap gap-x-6 border-b">
         {[undefined, ...announcementCategory.options].map((option) => (
           <Link key={option ?? "all"} href={option ? href(1, option) : "/announcements"} aria-current={option === category ? "true" : undefined}
-            className={cn("-mb-px flex min-h-11 items-center gap-2 border-b-2 border-transparent text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+            className={cn("-mb-px flex min-h-11 items-center gap-2 border-b-2 border-transparent text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               option === category && "border-primary font-semibold text-foreground")}>
             {option && <CategoryIcon category={option} />}{option ? ANNOUNCEMENT_LABELS[option] : "All news"}
           </Link>
@@ -46,7 +47,7 @@ export default async function AnnouncementsPage({ searchParams }: PageProps<"/an
       </nav>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="min-w-0">
+        <Animated name="news" value={`${category ?? "all"}|${page}`} className="min-w-0">
           {lead && (
             <LandscapePanel urgent={lead.category === "emergency"}>
               <Link href={`/announcements/${lead.id}`} className="group flex min-h-72 flex-col justify-end rounded-xl p-6 outline-none focus-visible:ring-3 focus-visible:ring-white/70 focus-visible:ring-inset sm:min-h-80 sm:p-9">
@@ -85,7 +86,7 @@ export default async function AnnouncementsPage({ searchParams }: PageProps<"/an
             </LandscapePanel>
           )}
           <Pager page={page} total={total} size={PER_PAGE} href={(target) => href(target)} />
-        </div>
+        </Animated>
         <ComingUp />
       </div>
     </>

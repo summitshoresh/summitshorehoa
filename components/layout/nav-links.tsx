@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 export const NAV_ICONS: Record<NavIcon, typeof Users> = { dashboard: LayoutDashboard, announcements: Megaphone, calendar: CalendarDays, manage: FilePenLine, inbox: Inbox, reports: Flag, homeowners: Users, profile: CircleUser };
 
-export const navRow = "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/70";
+export const navRow = "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/70";
 export const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 export function NavLinks({ items, unread, onNavigate }: { items: NavItem[]; unread: number; onNavigate?: () => void }) {

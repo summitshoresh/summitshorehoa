@@ -1,6 +1,7 @@
 import { Check, LogIn } from "lucide-react";
 import { Lato } from "next/font/google";
 import Link from "next/link";
+import { PageMotion } from "@/components/motion";
 import { LEGAL_PATHS } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 
@@ -29,9 +30,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </ul>
         </div>
         <main className="flex flex-1 flex-col justify-start bg-card px-6 py-10 side:justify-center side:px-10 lg:px-24">
-          <div className="mx-auto w-full max-w-md space-y-6 [&_[type=submit]]:h-14 [&_[type=submit]]:text-lg [&_[type=submit]]:font-bold [&_[type=submit]]:shadow-[0_6px_16px_rgb(46_120_116/0.3)] [&_input:not([type=checkbox])]:h-12 [&_input:not([type=checkbox])]:text-base [&_label]:text-base [&_label]:font-bold">
+          <PageMotion className="mx-auto w-full max-w-md space-y-6 [&_[type=submit]]:h-14 [&_[type=submit]]:text-lg [&_[type=submit]]:font-bold [&_[type=submit]]:shadow-[0_6px_16px_rgb(46_120_116/0.3)] [&_input:not([type=checkbox])]:h-12 [&_input:not([type=checkbox])]:text-base [&_label]:text-base [&_label]:font-bold">
             {children}
-          </div>
+          </PageMotion>
         </main>
       </div>
       <footer className="flex flex-wrap justify-center gap-x-5 gap-y-2 px-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center text-sm side:pt-9 side:pb-0">

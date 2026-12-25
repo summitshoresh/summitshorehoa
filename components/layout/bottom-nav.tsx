@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 import { InstallApp } from "./install-app";
 import { isCurrent, NAV_ICONS, NavLinks, navRow } from "./nav-links";
 
-const tab = "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
-const pill = "flex h-7 w-14 items-center justify-center rounded-full";
+const tab = "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+const pill = "flex h-7 w-14 items-center justify-center rounded-full transition-colors";
 
 /** Replaces the sidebar on phones and tablets. Everything without a tab is under More. */
 export function BottomNav({ items, unread, children }: { items: NavItem[]; unread: number; children: React.ReactNode }) {

@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/messages/avatar";
 import { AutoRefresh } from "@/components/messages/thread-tools";
+import { PageMotion } from "@/components/motion";
 import { Bell } from "@/components/notifications/bell";
 import type { Viewer } from "@/lib/auth/session";
 import { photoUrl } from "@/lib/images/photo-url";
@@ -36,7 +37,8 @@ export async function AppShell({ viewer, children }: { viewer: Viewer; children:
   const items = navigationFor(viewer.role);
   const [unread, notifications] = await Promise.all([unreadThreadCount(), newNotificationCount()]);
   return (
-    <div className="pb-(--bottom-nav) xl:pl-64">
+    // Clipping stops a page that is sliding in from flashing a scrollbar. Unlike hiding, it keeps the header sticky.
+    <div className="overflow-clip pb-(--bottom-nav) xl:pl-64">
       <a href="#content" className="sr-only z-50 rounded-md bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
@@ -53,7 +55,7 @@ export async function AppShell({ viewer, children }: { viewer: Viewer; children:
         <Brand className="xl:hidden" />
         <Bell count={notifications} />
       </header>
-      <main id="content" className="max-w-[90rem] px-4 py-8 has-data-wide:max-w-none has-data-wide:p-0 sm:px-6 lg:px-10">{children}</main>
+      <main id="content" className="max-w-[90rem] px-4 py-8 has-data-wide:max-w-none has-data-wide:p-0 sm:px-6 lg:px-10"><PageMotion>{children}</PageMotion></main>
       <BottomNav items={items} unread={unread}><Account viewer={viewer} /></BottomNav>
     </div>
   );

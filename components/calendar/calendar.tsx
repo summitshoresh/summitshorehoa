@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Animated } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -58,7 +59,7 @@ export function Calendar({ events, view, day, now, canEdit, opened }: Props) {
         <h2 aria-live="polite" className="font-heading text-xl font-semibold sm:text-2xl">{view === "list" ? `From ${heading(view, day)}` : heading(view, day)}</h2>
         <nav aria-label="Calendar view" className="ml-auto flex rounded-md bg-secondary p-0.5 text-sm">
           {VIEWS.map((option) => (
-            <Link key={option} href={href(option, day)} aria-current={option === view ? "true" : undefined} className={cn("rounded px-3 py-1.5", focus, option === view ? "bg-card font-medium shadow-xs" : "text-muted-foreground hover:text-foreground")}>{VIEW_LABELS[option]}</Link>
+            <Link key={option} href={href(option, day)} aria-current={option === view ? "true" : undefined} className={cn("rounded px-3 py-1.5 transition-colors", focus, option === view ? "bg-card font-medium shadow-xs" : "text-muted-foreground hover:text-foreground")}>{VIEW_LABELS[option]}</Link>
           ))}
         </nav>
         {canEdit && <Button onClick={() => handlers.create?.(view === "day" || day.slice(0, 7) !== today.slice(0, 7) ? day : today)}><Plus /> Schedule event</Button>}
@@ -79,12 +80,14 @@ export function Calendar({ events, view, day, now, canEdit, opened }: Props) {
         })}
       </div>
 
-      {view === "month" && <MonthView events={shown} day={day} today={today} handlers={handlers} />}
-      {(view === "week" || view === "day") && <TimeGrid key={`${view}${day}`} events={shown} days={daysIn(view, day)} now={now} handlers={handlers} />}
-      {view === "list" && <Agenda events={shown} today={today} handlers={handlers} filtered={Boolean(text) || hidden.length > 0} />}
-      {view === "month" && (
-        <div className="mt-6 sm:hidden"><Agenda events={shown.filter((event) => event.starts_at.slice(0, 7) <= day.slice(0, 7) && event.ends_at.slice(0, 7) >= day.slice(0, 7))} today={today} handlers={handlers} filtered={Boolean(text) || hidden.length > 0} /></div>
-      )}
+      <Animated name="calendar" value={`${view}|${day}`}>
+        {view === "month" && <MonthView events={shown} day={day} today={today} handlers={handlers} />}
+        {(view === "week" || view === "day") && <TimeGrid key={`${view}${day}`} events={shown} days={daysIn(view, day)} now={now} handlers={handlers} />}
+        {view === "list" && <Agenda events={shown} today={today} handlers={handlers} filtered={Boolean(text) || hidden.length > 0} />}
+        {view === "month" && (
+          <div className="mt-6 sm:hidden"><Agenda events={shown.filter((event) => event.starts_at.slice(0, 7) <= day.slice(0, 7) && event.ends_at.slice(0, 7) >= day.slice(0, 7))} today={today} handlers={handlers} filtered={Boolean(text) || hidden.length > 0} /></div>
+        )}
+      </Animated>
       <EventDialog state={dialog} canEdit={canEdit} onChange={(next) => {
         setDialog(next);
         // Drops ?event= so closing a linked event does not reopen it on refresh.

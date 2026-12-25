@@ -1,5 +1,6 @@
 import { Archive, Flag, Inbox, type LucideIcon, PenLine, Search, Send, SquarePen, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { Animated } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Folder, FOLDER_LABELS, FOLDERS, mailHref, type MailView } from "@/lib/mail";
@@ -44,7 +45,7 @@ export async function MailFrame({ view, selectedId, children }: { view: MailView
               const active = folder === view.folder;
               return (
                 <Link key={folder} href={mailHref({ folder })} aria-current={active ? "page" : undefined}
-                  className={cn("flex min-h-9 items-center gap-2 rounded-md px-2.5 text-sm xl:gap-2.5 xl:px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", active && "bg-accent font-semibold text-primary")}>
+                  className={cn("flex min-h-9 items-center gap-2 rounded-md px-2.5 text-sm transition-colors xl:gap-2.5 xl:px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", active && "bg-accent font-semibold text-primary")}>
                   <Icon className="size-4" aria-hidden />
                   {FOLDER_LABELS[folder]}
                   {!!badges[folder] && <span className="ml-auto text-xs font-semibold text-primary tabular-nums">{badges[folder]}</span>}
@@ -61,7 +62,7 @@ export async function MailFrame({ view, selectedId, children }: { view: MailView
                 <div className="flex rounded-md bg-muted p-0.5 text-sm">
                   {[false, true].map((unreadOnly) => (
                     <Link key={String(unreadOnly)} href={mailHref({ ...view, unread: unreadOnly, page: 1 })} aria-current={view.unread === unreadOnly ? "true" : undefined}
-                      className={cn("rounded px-3 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring", view.unread === unreadOnly ? "bg-card font-medium shadow-xs" : "text-muted-foreground hover:text-foreground")}>
+                      className={cn("rounded px-3 py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring", view.unread === unreadOnly ? "bg-card font-medium shadow-xs" : "text-muted-foreground hover:text-foreground")}>
                       {unreadOnly ? "Unread" : "All"}
                     </Link>
                   ))}
@@ -76,11 +77,11 @@ export async function MailFrame({ view, selectedId, children }: { view: MailView
               </form>
             )}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <Animated name="mail-list" value={`${view.folder}|${view.unread}|${view.page}|${view.q}`} className="min-h-0 flex-1 overflow-y-auto">
             {isDrafts && drafts.length > 0 && <DraftList drafts={drafts} selectedId={selectedId} />}
             {threads.rows.length > 0 && <GroupedThreads threads={threads.rows} view={view} selectedId={selectedId} />}
             {!threads.rows.length && !drafts.length && <p className="px-6 py-12 text-center text-sm text-muted-foreground">{empty}</p>}
-          </div>
+          </Animated>
           {(pages > 1 || view.page > 1) && (
             <nav aria-label="Pages" className="flex items-center justify-between border-t p-2 text-sm">
               {view.page > 1 ? <Button asChild variant="ghost" size="sm"><Link href={mailHref({ ...view, page: Math.min(view.page - 1, pages) })}>Newer</Link></Button> : <span />}
@@ -90,14 +91,14 @@ export async function MailFrame({ view, selectedId, children }: { view: MailView
           )}
         </section>
       </div>
-      <div className={cn("min-h-0 min-w-0 lg:overflow-y-auto", !children && "max-lg:hidden")}>
+      <Animated name="mail-pane" value={selectedId ?? (children ? "new" : "empty")} className={cn("min-h-0 min-w-0 lg:overflow-y-auto", !children && "max-lg:hidden")}>
         {children ?? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-muted-foreground">
             <Inbox className="size-10 stroke-1" aria-hidden />
             <p>Choose a conversation to read it here.</p>
           </div>
         )}
-      </div>
+      </Animated>
     </div>
   );
 }
