@@ -28,6 +28,8 @@ The portal is live at `https://portal.summitshoreshoa.org`, hosted on Vercel.
 1. Set `SITE_URL=https://portal.summitshoreshoa.org` in the Vercel environment variables, then redeploy. Use the same value in `.env.local` if you invite real people from your computer; use `http://localhost:3000` to test emailed links locally.
 2. Set `auth.site_url` in `supabase/config.jsonc` to the same address and run `npx supabase config push`.
 
+Supabase pauses free projects after a week with little activity, which takes the portal offline. `vercel.json` calls `/api/keep-alive` four times a day to prevent that. Supabase does not guarantee it: only a paid plan is never paused. A paused project is resumed from the Supabase dashboard.
+
 ## Commands
 
 | Command | Purpose |
@@ -43,7 +45,7 @@ The portal is live at `https://portal.summitshoreshoa.org`, hosted on Vercel.
 - **Roles are read from the database on each request**, so role changes and deactivation apply immediately.
 - **Users can change only their own name directly.** Everything else goes through database functions that check for a super admin and write to the audit log.
 - **The browser gets no keys and cannot read the session cookie.** It contacts Supabase only to upload or download a file, using short-lived links issued by the server.
-- **The secret key** is used only in `lib/supabase/admin.ts` (accepting invitations, blocking sign-in, file links, system email) and `scripts/create-admin.ts`.
+- **The secret key** is used only in `lib/supabase/admin.ts` (accepting invitations, blocking sign-in, file links, system email, the keep-alive check) and `scripts/create-admin.ts`.
 - **Invitation links** work once, expire after 7 days and are stored only as a hash.
 
 | | Homeowner | Board member | Super admin |

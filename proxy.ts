@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 import { LEGAL_PATHS } from "@/lib/legal";
 import { sessionCookieOptions } from "@/lib/supabase/cookies";
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/accept-invitation", ...Object.values(LEGAL_PATHS)];
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/accept-invitation", "/api/keep-alive", ...Object.values(LEGAL_PATHS)];
 
 /**
  * Refreshes the session and sends signed-out visitors to the login page.
