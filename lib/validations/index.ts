@@ -79,7 +79,7 @@ const PAGE_LIMIT = 10_000;
 /** Search parameters come from the address bar, so bad values fall back instead of failing. */
 export const memberFiltersSchema = z.object({
   q: z.string().trim().max(100).catch(""),
-  role: z.enum(["all", "homeowner", "board_member", "super_admin"]).catch("homeowner"),
+  role: z.enum(["all", "homeowner", "board_member", "super_admin"]).catch("all"),
   status: z.enum(["all", "active", "deactivated"]).catch("all"),
   page: z.coerce.number().int().min(1).max(PAGE_LIMIT).catch(1),
 });

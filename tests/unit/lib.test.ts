@@ -43,5 +43,5 @@ describe("validation", () => {
     expect(invitationSchema.safeParse({ ...base, role: "super_admin" }).success).toBe(false);
   });
   it("falls back on bad filters", () =>
-    expect(memberFiltersSchema.parse({ q: ["a"], role: "x", page: "-1" })).toEqual({ q: "", role: "homeowner", status: "all", page: 1 }));
+    expect(memberFiltersSchema.parse({ q: ["a"], role: "x", page: "-1" })).toEqual({ q: "", role: "all", status: "all", page: 1 }));
 });
